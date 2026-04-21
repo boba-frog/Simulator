@@ -13,6 +13,15 @@
       transform: translateX(-50%);
       font-size: 32px;
     }
+
+    #counterText {
+      position: absolute;
+      top: 62%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+    }
+
     /* CENTER MAIN BUTTON */
     .main-button {
       position: absolute;
@@ -84,11 +93,10 @@
   <img id="flash-img" src="Screenshot 2026-04-21 161940.png" alt="Jumpscare">
   <audio id="scare-sound" src="five-nights-at-freddys-full-scream-sound_2.mp3"></audio>
 
-  <button class="main-button" onclick="alert('*You touch Skeledan*')">
-    <span>
-      Skeledan
-    </span>
+  <button class="main-button" id="skeledanBtn">
+    Skeledan
   </button>
+  <p id="counterText">Clicks: 0</p>
 
   <p class = maintext>
     Welcome to Skeledan Simulator:
@@ -103,6 +111,25 @@ alert("OMG SKELEDAN IS IN YOUR PRESENCE!!!");
 
 const btn = document.getElementById("bttn");
 const staticLayer = document.getElementById("static");
+
+let clickCount = 0;
+let firstClick = true;
+
+const skeledanBtn = document.getElementById("skeledanBtn");
+const counterText = document.getElementById("counterText");
+
+skeledanBtn.addEventListener("click", () => {
+
+  // only show alert once
+  if (firstClick) {
+    alert("*YOU TOUCHED SKELEDAN OMG!!!*");
+    firstClick = false;
+  }
+
+  // counter logic
+  clickCount++;
+  counterText.innerText = "Clicks: " + clickCount;
+});
 
 /*PROXIMITY EFFECT SYSTEM */
 document.addEventListener("mousemove", (e) => {
