@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Skeledan Website</title>
+
+  <style>
+    body {
+      --v: 0;
+      margin: 0;
+      font-family: Arial;
+    }
+
+    .maintext {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+    }
+
+    .main-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      padding: 20px 40px;
+    }
+
+    .soul-button {
+      position: fixed;
+      bottom: 9px;
+      right: 9px;
+      font-size: 5px;
+      padding: 3px 7px;
+      opacity: 0.5;
+    }
+
+    #danText {
+      position: absolute;
+      top: 58%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: gold;
+    }
+
+    #timeText {
+      position: absolute;
+      top: 66%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      color: white;
+    }
+
+    #shopBtn {
+      position: fixed;
+      bottom: 9px;
+      left: 9px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    /* SHOP (unchanged) */
+    #shop {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      background: white;
+      border: 3px solid black;
+      padding: 15px;
+      display: none;
+      z-index: 10001;
+      font-family: "Comic Sans MS", cursive;
+    }
+
+    .shop-item {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid black;
+      cursor: pointer;
+    }
+
+    .shop-item:hover {
+      background: #eee;
+    }
+
+    #alertOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      z-index: 10000;
+    }
+
+    #alertBox {
+      margin-top: 30px;
+      background: white;
+      color: black;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 22px;
+      padding: 12px 20px;
+      border: 3px solid black;
+    }
+
+    #static {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0;
+      background: url("https://media.giphy.com/media/oEI9uBYSzLpBK/giphy.gif");
+      background-size: cover;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 40%, black 120%);
+      opacity: var(--v);
+    }
+
+    #restartBtn {
+      position: fixed;
+      bottom: 50px;
+      left: 9px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="static"></div>
+
+<div id="alertOverlay">
+  <div id="alertBox"></div>
+</div>
+
+<!-- FIX 2: missing elements added -->
+<img id="flash-img" src="Skeledan.png" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; opacity:0; transition:opacity 0.15s;">
+<audio id="scare-sound" src="five-nights-at-freddys-full-scream-sound_2.mp3"></audio>
+
+<audio id="buySound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7c5f5.mp3?filename=correct-2-46134.mp3"></audio>
+
+<audio id="errorSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_0b7c7b9d9c.mp3?filename=error-126627.mp3"></audio>
+
+<audio id="shopSound" src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_3b5b0f1f3b.mp3?filename=click-124467.mp3"></audio>
+
+<!-- SHOP -->
+<div id="shop">
+  <h3>Skeledan Shop</h3>
+
+  <div class="shop-item" onclick="buyUpgrade()">
+    +1 Dan per click (Cost: 50 Dans)
+  </div>
+
+  <div class="shop-item" onclick="buyMultiplier()">
+    x2 multiplier (Cost: 150 Dans)
+  </div>
+
+  <button onclick="toggleShop()">Close</button>
+
+  <button id="restartBtn" onclick="restartGame()">Restart</button>  
+
+</div>
+
+<button class="main-button" id="skeledanBtn">Skeledan</button>
+
+<p class="maintext">Welcome to Skeledan Simulator:</p>
+
+<p id="danText">Dans: 0</p>
+<p id="timeText">Time: 0s</p>
+
+<button id="shopBtn" onclick="toggleShop()">Shop</button>
+
+<button class="soul-button" onclick="triggerJumpscare()">
+  Skeledan's Soul
+</button>
+
+<script>
+
+let dans = 0;
+let danPerClick = 1;
+let multiplier = 1;
+let clicks = 0;
+let timePlayed = 0;
+let bossFightActive = false;
+
+const danText = document.getElementById("danText");
+const timeText = document.getElementById("timeText");
+
+const buySound = document.getElementById("buySound");
+const errorSound = document.getElementById("errorSound");
+const shopSound = document.getElementById("shopSound");
+
+function playSound(sound) {
+  if (!sound) return;
+  sound.currentTime = 0;
+  sound.play().catch(() => {});
+}
+
+/* LOAD SAVE */
+function loadGame() {
+  const save = JSON.parse(localStorage.getItem("skeledanSave"));
+
+  if (save) {
+    dans = save.dans || 0;
+    danPerClick = save.danPerClick || 1;
+    multiplier = save.multiplier || 1;
+    clicks = save.clicks || 0;
+    timePlayed = save.timePlayed || 0;
+  }
+
+  updateUI();
+}
+
+/* SAVE GAME */
+function saveGame() {
+  localStorage.setItem("skeledanSave", JSON.stringify({
+    dans,
+    danPerClick,
+    multiplier,
+    clicks,
+    timePlayed
+  }));
+}
+
+setInterval(() => {
+  timePlayed++;
+  saveGame();
+  updateUI();
+}, 1000);
+
+/* UI */
+function updateUI() {
+  danText.innerText = "Dans: " + Math.floor(dans);
+  timeText.innerText = "Time: " + timePlayed + "s";
+}
+
+/* CLICK */
+document.getElementById("skeledanBtn").addEventListener("click", () => {
+  if (bossFightActive) return;
+
+  clicks++;
+
+  dans += danPerClick * multiplier;
+
+  updateUI();
+
+  checkBossTrigger();
+});
+
+/* SHOP */
+function toggleShop() {
+  const shop = document.getElementById("shop");
+  const isOpen = shop.style.display === "block";
+
+  shop.style.display = isOpen ? "none" : "block";
+
+  playSound(shopSound);
+}
+
+function buyUpgrade() {
+  if (dans >= 50) {
+    dans -= 50;
+    danPerClick += 1;
+    updateUI();
+    showAlert("Upgrade purchased: +1 Dan per click!");
+    playSound(buySound);
+  } else {
+    showAlert("Not enough Dans!");
+    playSound(errorSound);
+  }
+}
+
+function buyMultiplier() {
+  if (dans >= 150) {
+    dans -= 150;
+    multiplier *= 2;
+    updateUI();
+    showAlert("Multiplier upgraded: x2 Dans per click!");
+    playSound(buySound);
+  } else {
+    showAlert("Not enough Dans!");
+    playSound(errorSound);
+  }
+}
+
+function checkBossTrigger() {
+  if (dans >= 1000 && !bossFightActive) {
+    startBossFight();
+  }
+}
+
+function startBossFight() {
+  bossFightActive = true;
+
+  showAlert("SKELEDAN HAS AWAKENED...", 3000);
+
+  const bossScript = document.createElement("script");
+  bossScript.src = "boss.js";
+  document.body.appendChild(bossScript);
+}
+
+function restartGame() {
+  const confirmReset = confirm("Are you sure you want to restart everything?");
+
+  if (!confirmReset) return;
+
+  localStorage.removeItem("skeledanSave");
+
+  // reset variables
+  dans = 0;
+  danPerClick = 1;
+  multiplier = 1;
+  clicks = 0;
+  timePlayed = 0;
+
+  // reset boss if exists
+  bossFightActive = false;
+
+  // reload page to fully reset UI + scripts
+  location.reload();
+}
+
+/* ALERT */
+function showAlert(message, duration = 2000) {
+  const overlay = document.getElementById("alertOverlay");
+  const box = document.getElementById("alertBox");
+
+  box.innerText = message;
+  overlay.style.display = "flex";
+
+  setTimeout(() => overlay.style.display = "none", duration);
+}
+
+/* PROXIMITY EFFECT */
+document.addEventListener("mousemove", (e) => {
+  const btn = document.querySelector(".soul-button");
+  const staticLayer = document.getElementById("static");
+
+  const rect = btn.getBoundingClientRect();
+
+  const dx = e.clientX - (rect.left + rect.width / 2);
+  const dy = e.clientY - (rect.top + rect.height / 2);
+
+  const dist = Math.sqrt(dx * dx + dy * dy);
+
+  let intensity = Math.exp(-dist / 120) * 0.6;
+
+  staticLayer.style.opacity = intensity;
+  document.body.style.setProperty("--v", intensity);
+});
+
+/* JUMPSCARE */
+function triggerJumpscare() {
+  const img = document.getElementById('flash-img');
+  const sound = document.getElementById('scare-sound');
+
+  const delay = Math.random() < 0.2
+    ? Math.random() * 8000 + 3000
+    : Math.random() * 2000 + 300;
+
+  setTimeout(() => {
+    if (sound) {
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
+
+    img.style.display = 'block';
+
+    setTimeout(() => img.style.opacity = '1', 10);
+
+    setTimeout(() => {
+      img.style.opacity = '0';
+
+      setTimeout(() => {
+        img.style.display = 'none';
+        sound.pause();
+        sound.currentTime = 0;
+      }, 150);
+
+    }, 250);
+
+  }, delay);
+}
+
+/* INIT */
+loadGame();
+updateUI();
+
+</script>
+
+</body>
+</html>
